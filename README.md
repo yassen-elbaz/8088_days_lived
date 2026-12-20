@@ -51,7 +51,6 @@ exact ROM file burned into the EEPROM was tested on that model and in an x86 emu
 | `rtl/models/` | 74LS245 with datasheet timing |
 | `testbench/` | The Verilog tests: CPU and bus (`8088_biu/`), signal-level board (`board/`), pin-level breadboard (`breadboard/`) |
 | `tools/` | ROM builder, the emulator checks, the play program, and the scripts that make the documentation |
-| `final_documentation/` | The final report (LaTeX and Word): schematic, explanation, parts list, wire list, code |
 | `documentation/` | How to record a demonstration video |
 
 ## Setup (Ubuntu / WSL)
@@ -104,5 +103,4 @@ follow `hardware/BRINGUP.md`: it adds the chips in stages, each with its own tes
 
 ```bash
 python3 tools/netlist_report.py        # hardware/netlist.md from the breadboard Verilog
-python3 tools/make_final_doc.py        # schematic sheets, lists and Word file (needs matplotlib, pypandoc_binary, python-docx)
 ```
