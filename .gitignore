@@ -1,0 +1,25 @@
+# Compiled simulations and waveforms (rebuild with iverilog / vvp)
+*.vvp
+*.out
+*.vcd
+*.exe
+/sim_*
+/simulation/clock_test
+/simulation/step3_10_test
+
+# Third-party reference clone (s80x86), kept outside this repo
+/research_80x86/
+
+# Editor / OS clutter
+.vscode/*.log
+Thumbs.db
+desktop.ini
+
+# Per-run test logs (summary kept in documentation/)
+/simulation/logs/
+
+# ROM images and listings (rebuild with tools/build_rom.sh)
+/build/
+
+# Python bytecode cache
+__pycache__/
