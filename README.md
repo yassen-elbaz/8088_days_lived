@@ -121,3 +121,11 @@ python3 tools/netlist_report.py        # hardware/netlist.md from the breadboard
   reverse-engineering work of [Ken Shirriff](https://www.righto.com/search/label/8086) and
   [Andrew Jenner](https://www.reenigne.org/blog/8086-microcode-disassembled/).
 - **Tools used:** Icarus Verilog (simulation), GNU binutils (assembler), Unicorn Engine (x86 emulator).
+
+## License
+
+This project's own files are released under the MIT License (see `LICENSE`). The license
+does not cover the z8086 CPU core or the 8086 microcode: they are not part of this
+repository, belong to their authors, and are downloaded from the original z8086 repository
+by `tools/get_z8086.sh`. `tools/z8086_8088.patch` only describes this project's changes to
+that core.
