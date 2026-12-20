@@ -44,7 +44,7 @@ exact ROM file burned into the EEPROM was tested on that model and in an x86 emu
 | `programs/` | The 8088 assembly programs: `days_lived.S` (the final program), `calculator.S` (LCD test) |
 | `programs/tests/` | Bring-up ROMs for the real board (`bringup_blink`, `bringup_ramtest`) and two simulation test ROMs |
 | `hardware/` | `wiring.md` (pin-by-pin wiring), `BOM.md` (parts list), `BRINGUP.md` (build and test in stages), `netlist.md` (every connection, generated) |
-| `rtl/z8086_ref/` | The CPU core (z8086 by nand2mario, an open-source 8086 core driven by the original microcode, with fixes made in this project) |
+| `rtl/z8086_ref/` | The CPU core (z8086 by nand2mario, a publicly available 8086 core driven by the original microcode, with fixes made in this project) |
 | `rtl/cpu_8088/` | Turns the core into an 8088: 8-bit bus and minimum-mode bus cycles |
 | `rtl/board/` | The board at signal level: one model per chip, connected in `board_8088.v` |
 | `rtl/breadboard/` | The board at pin level: every chip with its real pin numbers, and `breadboard_8088.v` with one line per real wire |
@@ -104,3 +104,16 @@ follow `hardware/BRINGUP.md`: it adds the chips in stages, each with its own tes
 ```bash
 python3 tools/netlist_report.py        # hardware/netlist.md from the breadboard Verilog
 ```
+
+## Credits
+
+- **CPU core:** `rtl/z8086_ref/` (`z8086.sv`, `alu.sv`, `ucode.hex`) is
+  [z8086](https://github.com/nand2mario/z8086) by nand2mario (2025), an 8086 core that runs
+  the original Intel microcode. This project changed it slightly so its bus behaviour matches
+  a real 8088 (for example, CMP with a memory operand no longer writes the operand back).
+  The 8088 bus unit, the board and breadboard models, the testbenches, the programs and the
+  tools were written for this project.
+- **Microcode:** `ucode.hex` is the original Intel 8086 microcode, recovered through the
+  reverse-engineering work of [Ken Shirriff](https://www.righto.com/search/label/8086) and
+  [Andrew Jenner](https://www.reenigne.org/blog/8086-microcode-disassembled/).
+- **Tools used:** Icarus Verilog (simulation), GNU binutils (assembler), Unicorn Engine (x86 emulator).
