@@ -44,7 +44,7 @@ exact ROM file burned into the EEPROM was tested on that model and in an x86 emu
 | `programs/` | The 8088 assembly programs: `days_lived.S` (the final program), `calculator.S` (LCD test) |
 | `programs/tests/` | Bring-up ROMs for the real board (`bringup_blink`, `bringup_ramtest`) and two simulation test ROMs |
 | `hardware/` | `wiring.md` (pin-by-pin wiring), `BOM.md` (parts list), `BRINGUP.md` (build and test in stages), `netlist.md` (every connection, generated) |
-| `rtl/z8086_ref/` | The CPU core (z8086 by nand2mario, a publicly available 8086 core driven by the original microcode, with fixes made in this project) |
+| `rtl/z8086_ref/` | The CPU core (z8086 by nand2mario). **Not included:** `tools/get_z8086.sh` downloads it and applies this project's changes (see Credits) |
 | `rtl/cpu_8088/` | Turns the core into an 8088: 8-bit bus and minimum-mode bus cycles |
 | `rtl/board/` | The board at signal level: one model per chip, connected in `board_8088.v` |
 | `rtl/breadboard/` | The board at pin level: every chip with its real pin numbers, and `breadboard_8088.v` with one line per real wire |
@@ -59,7 +59,8 @@ exact ROM file burned into the EEPROM was tested on that model and in an x86 emu
 sudo apt install iverilog binutils python3-pip
 python3 -m venv --without-pip ~/.venv-8088
 python3 -m pip --python ~/.venv-8088/bin/python install unicorn
-chmod +x run_tests.sh play.sh tools/build_rom.sh    # only if they are not executable
+chmod +x run_tests.sh play.sh tools/build_rom.sh tools/get_z8086.sh    # only if they are not executable
+tools/get_z8086.sh       # download the CPU core (run_tests.sh also does this when it is missing)
 ```
 
 `iverilog` simulates the hardware, `binutils` (`as`, `ld`) assembles the 8088 programs,
@@ -107,13 +108,16 @@ python3 tools/netlist_report.py        # hardware/netlist.md from the breadboard
 
 ## Credits
 
-- **CPU core:** `rtl/z8086_ref/` (`z8086.sv`, `alu.sv`, `ucode.hex`) is
-  [z8086](https://github.com/nand2mario/z8086) by nand2mario (2025), an 8086 core that runs
-  the original Intel microcode. This project changed it slightly so its bus behaviour matches
-  a real 8088 (for example, CMP with a memory operand no longer writes the operand back).
+- **CPU core:** the simulation uses [z8086](https://github.com/nand2mario/z8086) by
+  nand2mario (2025), an 8086 core that runs the original Intel microcode. It is **not
+  included in this repository**: `tools/get_z8086.sh` downloads `z8086.sv`, `alu.sv` and
+  `ucode.hex` from the original repository (commit `a05eda6`) into `rtl/z8086_ref/`, then
+  applies `tools/z8086_8088.patch`, the small changes this project made so the core's bus
+  behaviour matches a real 8088 (CMP with a memory operand does not write the operand back)
+  and so it runs in Icarus Verilog.
   The 8088 bus unit, the board and breadboard models, the testbenches, the programs and the
   tools were written for this project.
-- **Microcode:** `ucode.hex` is the original Intel 8086 microcode, recovered through the
+- **Microcode:** `ucode.hex` (downloaded with the core) is the original Intel 8086 microcode, recovered through the
   reverse-engineering work of [Ken Shirriff](https://www.righto.com/search/label/8086) and
   [Andrew Jenner](https://www.reenigne.org/blog/8086-microcode-disassembled/).
 - **Tools used:** Icarus Verilog (simulation), GNU binutils (assembler), Unicorn Engine (x86 emulator).

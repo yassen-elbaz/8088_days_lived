@@ -1,0 +1,74 @@
+--- a/rtl/z8086_ref/z8086.sv
++++ b/rtl/z8086_ref/z8086.sv
+@@ -146,6 +146,10 @@
+ reg        g_alu_in_opcode;  // Column 12: an instruction with bits 5-3 specifying the ALU instruction.
+ reg        ea_uses_bp;       // rm that includes BP uses SS by default; [disp16] (mod==00 && rm==110) uses DS
+ reg        writes_memory;    // memory destination instruction has to end on a bus ucode (type 6)
++reg        cmp_no_write;     // 8088 project (Phase 11): CMP rm,r / CMP rm,i with a memory operand.
++                             // It runs the shared ALU rm,r / rm,i microcode, whose final W uop is
++                             // let through without a bus cycle: a real 8086/8088 does not write
++                             // the operand back (CMP mem,reg = 9+EA clocks vs ADD mem,reg = 16+EA).
+ reg        MOD1;             // jump if 1 byte offset in effective address
+ reg        L8;               // byte instruction
+ reg        L8_aux;           // aux L8 for ALU and memory operations
+@@ -277,8 +281,8 @@
+ 
+         // EU memory access start (type 6)
+         if (ROME & ~stall & T6) begin
+-            automatic logic [15:0] segment;
+-            bus_pending <= 1'b1;
++    logic [15:0] segment;
++            bus_pending <= ~(uc[6] & cmp_no_write);   // CMP: no write-back bus cycle
+             bus_wr <= uc[6];
+             bus_inta <= uc[5];   // IRQ bit
+             bus_io <= 1'b0;
+@@ -561,6 +565,7 @@
+         ROME <= 1'b0;
+         dbg_first_done <= 1'b0;
+         not_halted <= 1'b1;
++        cmp_no_write <= 1'b0;
+     end else begin
+         if (~stall | SC)
+             uc <= ucode_rom[uaddr][20:0];
+@@ -611,10 +616,15 @@
+             ROME <= not_halted;
+             CR <= CR + 4'b1;
+             writes_memory <= 1'b0;
++            cmp_no_write <= 1'b0;
+             // Capture ModR/M now
+             if (modrm_present) begin
+-                automatic reg [4:0] M_expand, N_expand;
+-                automatic reg [8:0] AR_updated;   // Instruction start AR including GRP345
++    reg [4:0] M_expand, N_expand;
++    reg [8:0] AR_updated;   // Instruction start AR including GRP345
++                cmp_no_write <=
++                     q_bus[7:6] != 2'b11 &
++                     (IR[7:1] == 7'b0011_100 |                         // 38h, 39h  CMP rm,r
++                      IR[7:2] == 6'b1000_00 & q_bus[5:3] == 3'b111);   // 80h-83h /7 CMP rm,i
+                 // more decoding
+                 writes_memory <= 
+                      q_bus[7:6] != 2'b11 & 
+@@ -677,7 +687,7 @@
+         end
+         // Branches
+         if (ROME & ~stall) begin
+-            automatic reg taken;
++    reg taken;
+             // Microcode execution: deal with jumps
+             taken = 1'b0;
+             if (T0 | T5 | T7) begin
+@@ -929,10 +939,12 @@
+     LOC_M:    s_bus = read_loc(M);           // use M’s current location code
+     LOC_N:    s_bus = read_loc(N);           // use N’s current location code (REG field)
+     LOC_Q: begin
+-        s_bus     = read_loc(LOC_Q);
++        s_bus     = {8'h00, q_bus};
+         s_bus_rdy = !q_empty;
+     end
+-    default:  s_bus = read_loc(uc_s);
++    LOC_SIGMA: s_bus = SIGMA[15:0];
++    LOC_OPR:   s_bus = OPR;
++    default:   s_bus = read_loc(uc_s);
+     endcase
+ end
+ 

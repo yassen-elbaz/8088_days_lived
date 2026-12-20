@@ -90,6 +90,12 @@ for t in "${TESTS[@]}"; do
 done
 if [[ ${#selected[@]} -eq 0 ]]; then echo "No such test. Try ./run_tests.sh --list"; exit 1; fi
 
+# ---------------------------------------------------------------- the CPU core
+# The z8086 core (by nand2mario) is not part of this repository: download it once.
+if [[ ! -f rtl/z8086_ref/z8086.sv || ! -f ucode.hex ]]; then
+  tools/get_z8086.sh || { echo "Could not get the z8086 CPU core. Run tools/get_z8086.sh"; exit 1; }
+fi
+
 # ---------------------------------------------------------------- run
 LOG=simulation/logs
 mkdir -p "$LOG"

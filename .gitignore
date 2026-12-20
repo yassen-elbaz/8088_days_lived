@@ -1,0 +1,8 @@
+# Downloaded by tools/get_z8086.sh from nand2mario/z8086: never commit these
+/rtl/z8086_ref/
+/ucode.hex
+
+# Created when you build or run tests
+/build/
+/simulation/
+__pycache__/
